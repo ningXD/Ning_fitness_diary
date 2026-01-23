@@ -317,4 +317,10 @@ class DatabaseHelper {
       rethrow;
     }
   }
+
+  // 获取数据库文件路径
+  Future<String> getDatabasePath() async {
+    String documentsDirectory = await getDatabasesPath();
+    return join(documentsDirectory, databaseName);
+  }
 }
