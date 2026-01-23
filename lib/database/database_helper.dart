@@ -104,12 +104,22 @@ class DatabaseHelper {
     try {
       Database db = await instance.database;
 
+      // 处理空值：将空字符串转换为NULL
+      final processedUsername =
+          (account.username == null || account.username?.isEmpty == true)
+          ? null
+          : account.username;
+      final processedEmail =
+          (account.email == null || account.email?.isEmpty == true)
+          ? null
+          : account.email;
+
       // 加密密码
       final encryptedAccount = Account(
         phoneNumber: account.phoneNumber,
         password: _encryptPassword(account.password),
-        username: account.username,
-        email: account.email,
+        username: processedUsername,
+        email: processedEmail,
         createdAt: account.createdAt,
         updatedAt: account.updatedAt,
       );
@@ -186,14 +196,24 @@ class DatabaseHelper {
     try {
       Database db = await instance.database;
 
+      // 处理空值：将空字符串转换为NULL
+      final processedUsername =
+          (account.username == null || account.username?.isEmpty == true)
+          ? null
+          : account.username;
+      final processedEmail =
+          (account.email == null || account.email?.isEmpty == true)
+          ? null
+          : account.email;
+
       // 如果更新密码，需要重新加密
       if (account.password.isNotEmpty) {
         account = Account(
           id: account.id,
           phoneNumber: account.phoneNumber,
           password: _encryptPassword(account.password),
-          username: account.username,
-          email: account.email,
+          username: processedUsername,
+          email: processedEmail,
           createdAt: account.createdAt,
           updatedAt: DateTime.now().toIso8601String(), // 更新时间
         );
@@ -203,8 +223,8 @@ class DatabaseHelper {
           id: account.id,
           phoneNumber: account.phoneNumber,
           password: account.password, // 保留原有密码（已加密）
-          username: account.username,
-          email: account.email,
+          username: processedUsername,
+          email: processedEmail,
           createdAt: account.createdAt,
           updatedAt: DateTime.now().toIso8601String(), // 更新时间
         );
@@ -269,12 +289,22 @@ class DatabaseHelper {
       // 使用事务确保数据一致性
       await db.transaction((txn) async {
         for (var account in accounts) {
+          // 处理空值：将空字符串转换为NULL
+          final processedUsername =
+              (account.username == null || account.username?.isEmpty == true)
+              ? null
+              : account.username;
+          final processedEmail =
+              (account.email == null || account.email?.isEmpty == true)
+              ? null
+              : account.email;
+
           // 加密密码
           final encryptedAccount = Account(
             phoneNumber: account.phoneNumber,
             password: _encryptPassword(account.password),
-            username: account.username,
-            email: account.email,
+            username: processedUsername,
+            email: processedEmail,
             createdAt: account.createdAt,
             updatedAt: account.updatedAt,
           );
