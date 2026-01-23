@@ -49,8 +49,11 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (_isLogin) {
         // 登录逻辑
-        final account = await dbHelper.getAccountByPhoneNumber(_phoneController.text);
-        if (account != null && account.password == _passwordController.text) {
+        final account = await dbHelper.getAccountByPhoneNumberAndPassword(
+          _phoneController.text,
+          _passwordController.text,
+        );
+        if (account != null) {
           // 登录成功
           // 打印所有账号数据到控制台
           final allAccounts = await dbHelper.getAllAccounts();
@@ -70,7 +73,9 @@ class _LoginScreenState extends State<LoginScreen> {
         }
       } else {
         // 注册逻辑
-        final existingAccount = await dbHelper.getAccountByPhoneNumber(_phoneController.text);
+        final existingAccount = await dbHelper.getAccountByPhoneNumber(
+          _phoneController.text,
+        );
         if (existingAccount != null) {
           _showError('手机号已存在');
         } else {
@@ -118,19 +123,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
   void _showError(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.red,
-      ),
+      SnackBar(content: Text(message), backgroundColor: Colors.red),
     );
   }
 
   void _showSuccess(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        backgroundColor: Colors.green,
-      ),
+      SnackBar(content: Text(message), backgroundColor: Colors.green),
     );
   }
 
@@ -204,7 +203,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   keyboardType: TextInputType.emailAddress,
                   validator: (value) {
-                    if (value != null && value.isNotEmpty && !value.contains('@')) {
+                    if (value != null &&
+                        value.isNotEmpty &&
+                        !value.contains('@')) {
                       return '请输入有效的邮箱地址';
                     }
                     return null;
@@ -224,9 +225,7 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 16),
               TextButton(
                 onPressed: _toggleFormMode,
-                child: Text(
-                  _isLogin ? '没有账号？立即注册' : '已有账号？立即登录',
-                ),
+                child: Text(_isLogin ? '没有账号？立即注册' : '已有账号？立即登录'),
               ),
             ],
           ),

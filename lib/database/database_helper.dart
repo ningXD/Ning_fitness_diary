@@ -1,8 +1,20 @@
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
 import '../models/account.dart';
+import 'dart:convert';
+import 'package:crypto/crypto.dart';
 
 class DatabaseHelper {
+  // 数据库版本
+  static const int databaseVersion = 1;
+  
+  // 数据库名称
+  static const String databaseName = 'fitness_diary.db';
+  
+  // 表名称
+  static const String tableAccounts = 'accounts';
+
+  // 单例模式
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
   static Database? _database;
 
@@ -14,92 +26,266 @@ class DatabaseHelper {
     return _database!;
   }
 
+  /// 初始化数据库
   Future<Database> _initDatabase() async {
-    String documentsDirectory = await getDatabasesPath();
-    String path = join(documentsDirectory, 'fitness_diary.db');
-    return await openDatabase(
-      path,
-      version: 1,
-      onCreate: _onCreate,
-    );
+    try {
+      String documentsDirectory = await getDatabasesPath();
+      String path = join(documentsDirectory, databaseName);
+      return await openDatabase(
+        path,
+        version: databaseVersion,
+        onCreate: _onCreate,
+        onUpgrade: _onUpgrade, // 添加数据库升级支持
+        onDowngrade: onDatabaseDowngradeDelete, // 降级时删除数据库
+      );
+    } catch (e) {
+      print('初始化数据库失败: $e');
+      rethrow;
+    }
   }
 
+  /// 创建数据库表
   Future<void> _onCreate(Database db, int version) async {
-    // 创建账号表
-    await db.execute('''
-      CREATE TABLE accounts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        phone_number TEXT UNIQUE NOT NULL,
-        password TEXT NOT NULL,
-        username TEXT,
-        email TEXT UNIQUE,
-        created_at TEXT NOT NULL,
-        updated_at TEXT NOT NULL
-      )
-    ''');
+    try {
+      // 创建账号表
+      await db.execute('''
+        CREATE TABLE $tableAccounts (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          phone_number TEXT UNIQUE NOT NULL,
+          password TEXT NOT NULL,
+          username TEXT,
+          email TEXT UNIQUE,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL
+        )
+      ''');
+      print('创建表成功');
+    } catch (e) {
+      print('创建表失败: $e');
+      rethrow;
+    }
+  }
+
+  /// 数据库升级
+  Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
+    try {
+      // 这里可以添加数据库升级逻辑
+      print('数据库升级: 从版本 $oldVersion 到 $newVersion');
+      
+      // 示例: 如果将来需要添加新表或修改表结构
+      // if (oldVersion < 2) {
+      //   await db.execute('ALTER TABLE $tableAccounts ADD COLUMN new_column TEXT');
+      // }
+    } catch (e) {
+      print('数据库升级失败: $e');
+      rethrow;
+    }
+  }
+
+  /// 关闭数据库
+  Future<void> close() async {
+    if (_database != null) {
+      await _database!.close();
+      _database = null;
+      print('数据库已关闭');
+    }
+  }
+
+  /// 加密密码
+  String _encryptPassword(String password) {
+    // 使用SHA-256加密密码
+    final bytes = utf8.encode(password);
+    final digest = sha256.convert(bytes);
+    return digest.toString();
   }
 
   // 插入账号
   Future<int> insertAccount(Account account) async {
-    Database db = await instance.database;
-    return await db.insert('accounts', account.toMap());
+    try {
+      Database db = await instance.database;
+      
+      // 加密密码
+      final encryptedAccount = Account(
+        phoneNumber: account.phoneNumber,
+        password: _encryptPassword(account.password),
+        username: account.username,
+        email: account.email,
+        createdAt: account.createdAt,
+        updatedAt: account.updatedAt,
+      );
+      
+      return await db.insert(tableAccounts, encryptedAccount.toMap());
+    } catch (e) {
+      print('插入账号失败: $e');
+      rethrow;
+    }
   }
 
   // 根据手机号获取账号
   Future<Account?> getAccountByPhoneNumber(String phoneNumber) async {
-    Database db = await instance.database;
-    List<Map<String, dynamic>> maps = await db.query(
-      'accounts',
-      where: 'phone_number = ?',
-      whereArgs: [phoneNumber],
-    );
-    if (maps.isNotEmpty) {
-      return Account.fromMap(maps.first);
+    try {
+      Database db = await instance.database;
+      List<Map<String, dynamic>> maps = await db.query(
+        tableAccounts,
+        where: 'phone_number = ?',
+        whereArgs: [phoneNumber],
+      );
+      if (maps.isNotEmpty) {
+        return Account.fromMap(maps.first);
+      }
+      return null;
+    } catch (e) {
+      print('根据手机号获取账号失败: $e');
+      rethrow;
     }
-    return null;
+  }
+
+  // 根据手机号和密码获取账号（用于登录验证）
+  Future<Account?> getAccountByPhoneNumberAndPassword(String phoneNumber, String password) async {
+    try {
+      Database db = await instance.database;
+      List<Map<String, dynamic>> maps = await db.query(
+        tableAccounts,
+        where: 'phone_number = ? AND password = ?',
+        whereArgs: [phoneNumber, _encryptPassword(password)],
+      );
+      if (maps.isNotEmpty) {
+        return Account.fromMap(maps.first);
+      }
+      return null;
+    } catch (e) {
+      print('根据手机号和密码获取账号失败: $e');
+      rethrow;
+    }
   }
 
   // 根据ID获取账号
   Future<Account?> getAccountById(int id) async {
-    Database db = await instance.database;
-    List<Map<String, dynamic>> maps = await db.query(
-      'accounts',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
-    if (maps.isNotEmpty) {
-      return Account.fromMap(maps.first);
+    try {
+      Database db = await instance.database;
+      List<Map<String, dynamic>> maps = await db.query(
+        tableAccounts,
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      if (maps.isNotEmpty) {
+        return Account.fromMap(maps.first);
+      }
+      return null;
+    } catch (e) {
+      print('根据ID获取账号失败: $e');
+      rethrow;
     }
-    return null;
   }
 
   // 更新账号
   Future<int> updateAccount(Account account) async {
-    Database db = await instance.database;
-    return await db.update(
-      'accounts',
-      account.toMap(),
-      where: 'id = ?',
-      whereArgs: [account.id],
-    );
+    try {
+      Database db = await instance.database;
+      
+      // 如果更新密码，需要重新加密
+      if (account.password.isNotEmpty) {
+        account = Account(
+          id: account.id,
+          phoneNumber: account.phoneNumber,
+          password: _encryptPassword(account.password),
+          username: account.username,
+          email: account.email,
+          createdAt: account.createdAt,
+          updatedAt: DateTime.now().toIso8601String(), // 更新时间
+        );
+      } else {
+        // 不更新密码时，保留原有密码
+        account = Account(
+          id: account.id,
+          phoneNumber: account.phoneNumber,
+          password: account.password, // 保留原有密码（已加密）
+          username: account.username,
+          email: account.email,
+          createdAt: account.createdAt,
+          updatedAt: DateTime.now().toIso8601String(), // 更新时间
+        );
+      }
+      
+      return await db.update(
+        tableAccounts,
+        account.toMap(),
+        where: 'id = ?',
+        whereArgs: [account.id],
+      );
+    } catch (e) {
+      print('更新账号失败: $e');
+      rethrow;
+    }
   }
 
   // 删除账号
   Future<int> deleteAccount(int id) async {
-    Database db = await instance.database;
-    return await db.delete(
-      'accounts',
-      where: 'id = ?',
-      whereArgs: [id],
-    );
+    try {
+      Database db = await instance.database;
+      return await db.delete(
+        tableAccounts,
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+    } catch (e) {
+      print('删除账号失败: $e');
+      rethrow;
+    }
   }
 
   // 获取所有账号
   Future<List<Account>> getAllAccounts() async {
-    Database db = await instance.database;
-    List<Map<String, dynamic>> maps = await db.query('accounts');
-    return List.generate(maps.length, (i) {
-      return Account.fromMap(maps[i]);
-    });
+    try {
+      Database db = await instance.database;
+      List<Map<String, dynamic>> maps = await db.query(
+        tableAccounts,
+        orderBy: 'created_at DESC', // 按创建时间倒序
+      );
+      return List.generate(maps.length, (i) {
+        return Account.fromMap(maps[i]);
+      });
+    } catch (e) {
+      print('获取所有账号失败: $e');
+      rethrow;
+    }
+  }
+
+  // 清空所有账号
+  Future<int> clearAllAccounts() async {
+    try {
+      Database db = await instance.database;
+      return await db.delete(tableAccounts);
+    } catch (e) {
+      print('清空所有账号失败: $e');
+      rethrow;
+    }
+  }
+
+  // 使用事务插入多条数据
+  Future<void> insertMultipleAccounts(List<Account> accounts) async {
+    try {
+      Database db = await instance.database;
+      
+      // 使用事务确保数据一致性
+      await db.transaction((txn) async {
+        for (var account in accounts) {
+          // 加密密码
+          final encryptedAccount = Account(
+            phoneNumber: account.phoneNumber,
+            password: _encryptPassword(account.password),
+            username: account.username,
+            email: account.email,
+            createdAt: account.createdAt,
+            updatedAt: account.updatedAt,
+          );
+          await txn.insert(tableAccounts, encryptedAccount.toMap());
+        }
+      });
+      print('批量插入账号成功');
+    } catch (e) {
+      print('批量插入账号失败: $e');
+      rethrow;
+    }
   }
 }
