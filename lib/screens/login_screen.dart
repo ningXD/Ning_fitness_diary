@@ -69,7 +69,23 @@ class _LoginScreenState extends State<LoginScreen> {
           }
           _navigateToHome();
         } else {
-          _showError('手机号或密码错误');
+          // 登录失败，尝试升级密码
+          print('登录失败，尝试升级密码...');
+          await dbHelper.upgradePasswords();
+
+          // 重新尝试登录
+          final upgradedAccount = await dbHelper
+              .getAccountByPhoneNumberAndPassword(
+                _phoneController.text,
+                _passwordController.text,
+              );
+
+          if (upgradedAccount != null) {
+            // 登录成功
+            _navigateToHome();
+          } else {
+            _showError('手机号或密码错误');
+          }
         }
       } else {
         // 注册逻辑

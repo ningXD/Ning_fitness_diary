@@ -103,28 +103,30 @@ class DatabaseHelper {
   Future<int> insertAccount(Account account) async {
     try {
       Database db = await instance.database;
-
+      
       // 处理空值：将空字符串转换为NULL
-      final processedUsername =
-          (account.username == null || account.username?.isEmpty == true)
-          ? null
-          : account.username;
-      final processedEmail =
-          (account.email == null || account.email?.isEmpty == true)
-          ? null
-          : account.email;
-
+      final processedUsername = (account.username == null || account.username?.isEmpty == true) ? null : account.username;
+      final processedEmail = (account.email == null || account.email?.isEmpty == true) ? null : account.email;
+      
       // 加密密码
+      final encryptedPassword = _encryptPassword(account.password);
+      print('加密前密码: $account.password');
+      print('加密后密码: $encryptedPassword');
+      
+      // 创建加密后的账号对象
       final encryptedAccount = Account(
         phoneNumber: account.phoneNumber,
-        password: _encryptPassword(account.password),
+        password: encryptedPassword,
         username: processedUsername,
         email: processedEmail,
         createdAt: account.createdAt,
         updatedAt: account.updatedAt,
       );
-
-      return await db.insert(tableAccounts, encryptedAccount.toMap());
+      
+      // 插入数据库
+      final result = await db.insert(tableAccounts, encryptedAccount.toMap());
+      print('账号插入成功，ID: $result');
+      return result;
     } catch (e) {
       print('插入账号失败: $e');
       rethrow;
@@ -322,5 +324,38 @@ class DatabaseHelper {
   Future<String> getDatabasePath() async {
     String documentsDirectory = await getDatabasesPath();
     return join(documentsDirectory, databaseName);
+  }
+
+  // 升级现有账号密码为加密格式
+  Future<void> upgradePasswords() async {
+    try {
+      Database db = await instance.database;
+      
+      // 获取所有账号
+      final accounts = await getAllAccounts();
+      
+      for (var account in accounts) {
+        // 检查密码是否已加密（SHA-256哈希值长度为64位）
+        if (account.password.length != 64) {
+          print('升级账号 $account.phoneNumber 的密码...');
+          
+          // 加密密码
+          final encryptedPassword = _encryptPassword(account.password);
+          
+          // 更新数据库中的密码
+          await db.update(
+            tableAccounts,
+            {'password': encryptedPassword},
+            where: 'id = ?',
+            whereArgs: [account.id],
+          );
+          
+          print('升级成功: ${account.password} -> $encryptedPassword');
+        }
+      }
+    } catch (e) {
+      print('升级密码失败: $e');
+      rethrow;
+    }
   }
 }
