@@ -12,16 +12,18 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _usernameController = TextEditingController();
+  final _phoneController = TextEditingController();
   final _passwordController = TextEditingController();
+  final _usernameController = TextEditingController();
   final _emailController = TextEditingController();
   bool _isLogin = true;
   bool _isLoading = false;
 
   @override
   void dispose() {
-    _usernameController.dispose();
+    _phoneController.dispose();
     _passwordController.dispose();
+    _usernameController.dispose();
     _emailController.dispose();
     super.dispose();
   }
@@ -47,22 +49,23 @@ class _LoginScreenState extends State<LoginScreen> {
 
       if (_isLogin) {
         // 登录逻辑
-        final account = await dbHelper.getAccountByUsername(_usernameController.text);
+        final account = await dbHelper.getAccountByPhoneNumber(_phoneController.text);
         if (account != null && account.password == _passwordController.text) {
           // 登录成功
           _navigateToHome();
         } else {
-          _showError('用户名或密码错误');
+          _showError('手机号或密码错误');
         }
       } else {
         // 注册逻辑
-        final existingAccount = await dbHelper.getAccountByUsername(_usernameController.text);
+        final existingAccount = await dbHelper.getAccountByPhoneNumber(_phoneController.text);
         if (existingAccount != null) {
-          _showError('用户名已存在');
+          _showError('手机号已存在');
         } else {
           final newAccount = Account(
-            username: _usernameController.text,
+            phoneNumber: _phoneController.text,
             password: _passwordController.text,
+            username: _usernameController.text,
             email: _emailController.text,
             createdAt: now,
             updatedAt: now,
@@ -121,14 +124,18 @@ class _LoginScreenState extends State<LoginScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               TextFormField(
-                controller: _usernameController,
+                controller: _phoneController,
                 decoration: const InputDecoration(
-                  labelText: '用户名',
+                  labelText: '手机号',
                   border: OutlineInputBorder(),
                 ),
+                keyboardType: TextInputType.phone,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
-                    return '请输入用户名';
+                    return '请输入手机号';
+                  }
+                  if (value.length != 11) {
+                    return '请输入有效的11位手机号';
                   }
                   return null;
                 },
@@ -152,6 +159,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 },
               ),
               if (!_isLogin) ...[
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _usernameController,
+                  decoration: const InputDecoration(
+                    labelText: '用户名 (可选)',
+                    border: OutlineInputBorder(),
+                  ),
+                  validator: (value) {
+                    return null;
+                  },
+                ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _emailController,

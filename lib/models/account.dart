@@ -1,15 +1,17 @@
 class Account {
   int? id;
-  String username;
+  String phoneNumber;
   String password;
+  String? username;
   String? email;
   String createdAt;
   String updatedAt;
 
   Account({
     this.id,
-    required this.username,
+    required this.phoneNumber,
     required this.password,
+    this.username,
     this.email,
     required this.createdAt,
     required this.updatedAt,
@@ -19,8 +21,9 @@ class Account {
   factory Account.fromMap(Map<String, dynamic> map) {
     return Account(
       id: map['id'],
-      username: map['username'],
+      phoneNumber: map['phone_number'],
       password: map['password'],
+      username: map['username'],
       email: map['email'],
       createdAt: map['created_at'],
       updatedAt: map['updated_at'],
@@ -31,8 +34,9 @@ class Account {
   Map<String, dynamic> toMap() {
     return {
       'id': id,
-      'username': username,
+      'phone_number': phoneNumber,
       'password': password,
+      'username': username,
       'email': email,
       'created_at': createdAt,
       'updated_at': updatedAt,
@@ -42,6 +46,6 @@ class Account {
   // 重写toString方法，方便调试
   @override
   String toString() {
-    return 'Account{id: $id, username: $username, email: $email, createdAt: $createdAt, updatedAt: $updatedAt}';
+    return 'Account{id: $id, phoneNumber: $phoneNumber, username: $username, email: $email, createdAt: $createdAt, updatedAt: $updatedAt}';
   }
 }

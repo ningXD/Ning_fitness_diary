@@ -29,8 +29,9 @@ class DatabaseHelper {
     await db.execute('''
       CREATE TABLE accounts (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        username TEXT UNIQUE NOT NULL,
+        phone_number TEXT UNIQUE NOT NULL,
         password TEXT NOT NULL,
+        username TEXT,
         email TEXT UNIQUE,
         created_at TEXT NOT NULL,
         updated_at TEXT NOT NULL
@@ -44,13 +45,13 @@ class DatabaseHelper {
     return await db.insert('accounts', account.toMap());
   }
 
-  // 根据用户名获取账号
-  Future<Account?> getAccountByUsername(String username) async {
+  // 根据手机号获取账号
+  Future<Account?> getAccountByPhoneNumber(String phoneNumber) async {
     Database db = await instance.database;
     List<Map<String, dynamic>> maps = await db.query(
       'accounts',
-      where: 'username = ?',
-      whereArgs: [username],
+      where: 'phone_number = ?',
+      whereArgs: [phoneNumber],
     );
     if (maps.isNotEmpty) {
       return Account.fromMap(maps.first);
