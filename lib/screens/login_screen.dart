@@ -1,0 +1,194 @@
+import 'package:flutter/material.dart';
+import '../database/database_helper.dart';
+import '../models/account.dart';
+import 'home_screen.dart';
+
+class LoginScreen extends StatefulWidget {
+  const LoginScreen({super.key});
+
+  @override
+  State<LoginScreen> createState() => _LoginScreenState();
+}
+
+class _LoginScreenState extends State<LoginScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _usernameController = TextEditingController();
+  final _passwordController = TextEditingController();
+  final _emailController = TextEditingController();
+  bool _isLogin = true;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  void _toggleFormMode() {
+    setState(() {
+      _isLogin = !_isLogin;
+    });
+  }
+
+  Future<void> _submitForm() async {
+    if (!_formKey.currentState!.validate()) {
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final dbHelper = DatabaseHelper.instance;
+      final now = DateTime.now().toIso8601String();
+
+      if (_isLogin) {
+        // 登录逻辑
+        final account = await dbHelper.getAccountByUsername(_usernameController.text);
+        if (account != null && account.password == _passwordController.text) {
+          // 登录成功
+          _navigateToHome();
+        } else {
+          _showError('用户名或密码错误');
+        }
+      } else {
+        // 注册逻辑
+        final existingAccount = await dbHelper.getAccountByUsername(_usernameController.text);
+        if (existingAccount != null) {
+          _showError('用户名已存在');
+        } else {
+          final newAccount = Account(
+            username: _usernameController.text,
+            password: _passwordController.text,
+            email: _emailController.text,
+            createdAt: now,
+            updatedAt: now,
+          );
+          await dbHelper.insertAccount(newAccount);
+          _showSuccess('注册成功');
+          _toggleFormMode(); // 切换到登录模式
+        }
+      }
+    } catch (e) {
+      _showError('操作失败：$e');
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  void _navigateToHome() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (context) => const HomeScreen()),
+    );
+  }
+
+  void _showError(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.red,
+      ),
+    );
+  }
+
+  void _showSuccess(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        backgroundColor: Colors.green,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: Text(_isLogin ? '登录' : '注册'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              TextFormField(
+                controller: _usernameController,
+                decoration: const InputDecoration(
+                  labelText: '用户名',
+                  border: OutlineInputBorder(),
+                ),
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return '请输入用户名';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _passwordController,
+                decoration: const InputDecoration(
+                  labelText: '密码',
+                  border: OutlineInputBorder(),
+                ),
+                obscureText: true,
+                validator: (value) {
+                  if (value == null || value.isEmpty) {
+                    return '请输入密码';
+                  }
+                  if (value.length < 6) {
+                    return '密码长度不能少于6位';
+                  }
+                  return null;
+                },
+              ),
+              if (!_isLogin) ...[
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: _emailController,
+                  decoration: const InputDecoration(
+                    labelText: '邮箱 (可选)',
+                    border: OutlineInputBorder(),
+                  ),
+                  keyboardType: TextInputType.emailAddress,
+                  validator: (value) {
+                    if (value != null && value.isNotEmpty && !value.contains('@')) {
+                      return '请输入有效的邮箱地址';
+                    }
+                    return null;
+                  },
+                ),
+              ],
+              const SizedBox(height: 24),
+              _isLoading
+                  ? const CircularProgressIndicator()
+                  : ElevatedButton(
+                      onPressed: _submitForm,
+                      style: ElevatedButton.styleFrom(
+                        minimumSize: const Size(double.infinity, 50),
+                      ),
+                      child: Text(_isLogin ? '登录' : '注册'),
+                    ),
+              const SizedBox(height: 16),
+              TextButton(
+                onPressed: _toggleFormMode,
+                child: Text(
+                  _isLogin ? '没有账号？立即注册' : '已有账号？立即登录',
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
