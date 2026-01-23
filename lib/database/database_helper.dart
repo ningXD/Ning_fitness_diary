@@ -7,10 +7,10 @@ import 'package:crypto/crypto.dart';
 class DatabaseHelper {
   // 数据库版本
   static const int databaseVersion = 1;
-  
+
   // 数据库名称
   static const String databaseName = 'fitness_diary.db';
-  
+
   // 表名称
   static const String tableAccounts = 'accounts';
 
@@ -71,7 +71,7 @@ class DatabaseHelper {
     try {
       // 这里可以添加数据库升级逻辑
       print('数据库升级: 从版本 $oldVersion 到 $newVersion');
-      
+
       // 示例: 如果将来需要添加新表或修改表结构
       // if (oldVersion < 2) {
       //   await db.execute('ALTER TABLE $tableAccounts ADD COLUMN new_column TEXT');
@@ -103,7 +103,7 @@ class DatabaseHelper {
   Future<int> insertAccount(Account account) async {
     try {
       Database db = await instance.database;
-      
+
       // 加密密码
       final encryptedAccount = Account(
         phoneNumber: account.phoneNumber,
@@ -113,7 +113,7 @@ class DatabaseHelper {
         createdAt: account.createdAt,
         updatedAt: account.updatedAt,
       );
-      
+
       return await db.insert(tableAccounts, encryptedAccount.toMap());
     } catch (e) {
       print('插入账号失败: $e');
@@ -141,7 +141,10 @@ class DatabaseHelper {
   }
 
   // 根据手机号和密码获取账号（用于登录验证）
-  Future<Account?> getAccountByPhoneNumberAndPassword(String phoneNumber, String password) async {
+  Future<Account?> getAccountByPhoneNumberAndPassword(
+    String phoneNumber,
+    String password,
+  ) async {
     try {
       Database db = await instance.database;
       List<Map<String, dynamic>> maps = await db.query(
@@ -182,7 +185,7 @@ class DatabaseHelper {
   Future<int> updateAccount(Account account) async {
     try {
       Database db = await instance.database;
-      
+
       // 如果更新密码，需要重新加密
       if (account.password.isNotEmpty) {
         account = Account(
@@ -206,7 +209,7 @@ class DatabaseHelper {
           updatedAt: DateTime.now().toIso8601String(), // 更新时间
         );
       }
-      
+
       return await db.update(
         tableAccounts,
         account.toMap(),
@@ -223,11 +226,7 @@ class DatabaseHelper {
   Future<int> deleteAccount(int id) async {
     try {
       Database db = await instance.database;
-      return await db.delete(
-        tableAccounts,
-        where: 'id = ?',
-        whereArgs: [id],
-      );
+      return await db.delete(tableAccounts, where: 'id = ?', whereArgs: [id]);
     } catch (e) {
       print('删除账号失败: $e');
       rethrow;
@@ -266,7 +265,7 @@ class DatabaseHelper {
   Future<void> insertMultipleAccounts(List<Account> accounts) async {
     try {
       Database db = await instance.database;
-      
+
       // 使用事务确保数据一致性
       await db.transaction((txn) async {
         for (var account in accounts) {
