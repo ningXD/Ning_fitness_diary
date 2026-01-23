@@ -52,6 +52,18 @@ class _LoginScreenState extends State<LoginScreen> {
         final account = await dbHelper.getAccountByPhoneNumber(_phoneController.text);
         if (account != null && account.password == _passwordController.text) {
           // 登录成功
+          // 打印所有账号数据到控制台
+          final allAccounts = await dbHelper.getAllAccounts();
+          print('=== 数据库中所有账号信息 ===');
+          for (var acc in allAccounts) {
+            print('ID: ${acc.id}');
+            print('手机号: ${acc.phoneNumber}');
+            print('用户名: ${acc.username}');
+            print('邮箱: ${acc.email}');
+            print('创建时间: ${acc.createdAt}');
+            print('更新时间: ${acc.updatedAt}');
+            print('---------------------');
+          }
           _navigateToHome();
         } else {
           _showError('手机号或密码错误');
@@ -72,11 +84,24 @@ class _LoginScreenState extends State<LoginScreen> {
           );
           await dbHelper.insertAccount(newAccount);
           _showSuccess('注册成功');
+          // 注册成功后打印所有账号数据
+          final allAccounts = await dbHelper.getAllAccounts();
+          print('=== 注册成功！数据库中所有账号信息 ===');
+          for (var acc in allAccounts) {
+            print('ID: ${acc.id}');
+            print('手机号: ${acc.phoneNumber}');
+            print('用户名: ${acc.username}');
+            print('邮箱: ${acc.email}');
+            print('创建时间: ${acc.createdAt}');
+            print('更新时间: ${acc.updatedAt}');
+            print('---------------------');
+          }
           _toggleFormMode(); // 切换到登录模式
         }
       }
     } catch (e) {
       _showError('操作失败：$e');
+      print('错误详情：$e');
     } finally {
       setState(() {
         _isLoading = false;
