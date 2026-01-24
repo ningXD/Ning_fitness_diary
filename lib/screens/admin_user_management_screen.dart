@@ -81,6 +81,82 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
     );
   }
 
+  void _showEditUserDialog(Account user) {
+    final _usernameController = TextEditingController(text: user.username ?? '');
+    final _emailController = TextEditingController(text: user.email ?? '');
+
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text('编辑用户 ${user.username ?? user.phoneNumber}'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: _usernameController,
+                  decoration: const InputDecoration(labelText: '用户名'),
+                ),
+                TextField(
+                  controller: _emailController,
+                  decoration: const InputDecoration(labelText: '邮箱'),
+                  keyboardType: TextInputType.emailAddress,
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('取消'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.of(context).pop();
+                await _updateUser(user.id!, _usernameController.text, _emailController.text);
+              },
+              child: const Text('保存'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _updateUser(int id, String username, String email) async {
+    try {
+      final dbHelper = DatabaseHelper.instance;
+      // 获取原用户信息
+      final user = await dbHelper.getAccountById(id);
+      if (user != null) {
+        // 更新用户信息
+        final updatedUser = Account(
+          id: id,
+          phoneNumber: user.phoneNumber,
+          password: user.password, // 保持原有密码
+          username: username.isEmpty ? null : username,
+          email: email.isEmpty ? null : email,
+          isAdmin: user.isAdmin,
+          createdAt: user.createdAt,
+          updatedAt: DateTime.now().toIso8601String(),
+        );
+        await dbHelper.updateAccount(updatedUser);
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('用户信息已更新')),
+        );
+        // 重新加载用户列表
+        await _loadUsers();
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('更新失败：$e')),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -95,35 +171,54 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
               : Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: SingleChildScrollView(
-                    child: DataTable(
-                      columns: const [
-                        DataColumn(label: Text('ID')),
-                        DataColumn(label: Text('手机号')),
-                        DataColumn(label: Text('用户名')),
-                        DataColumn(label: Text('邮箱')),
-                        DataColumn(label: Text('创建时间')),
-                        DataColumn(label: Text('操作')),
-                      ],
-                      rows: _users.map((user) {
-                        return DataRow(cells: [
-                          DataCell(Text(user.id.toString())),
-                          DataCell(Text(user.phoneNumber)),
-                          DataCell(Text(user.username ?? '未设置')),
-                          DataCell(Text(user.email ?? '未设置')),
-                          DataCell(Text(
-                            user.createdAt.substring(0, 19).replaceAll('T', ' '),
-                          )),
-                          DataCell(
-                            IconButton(
-                              icon: const Icon(Icons.delete, color: Colors.red),
-                              onPressed: () {
-                                _showDeleteConfirmDialog(user.id!, user.username ?? '用户');
-                              },
-                              tooltip: '删除用户',
+                    scrollDirection: Axis.horizontal,
+                    child: SizedBox(
+                      width: MediaQuery.of(context).size.width * 1.5,
+                      child: DataTable(
+                        columns: const [
+                          DataColumn(label: Text('ID'), numeric: true),
+                          DataColumn(label: Text('手机号')),
+                          DataColumn(label: Text('用户名')),
+                          DataColumn(label: Text('邮箱')),
+                          DataColumn(label: Text('创建时间')),
+                          DataColumn(label: Text('操作')),
+                        ],
+                        rows: _users.map((user) {
+                          return DataRow(cells: [
+                            DataCell(Text(user.id.toString())),
+                            DataCell(Text(user.phoneNumber)),
+                            DataCell(
+                              Text(user.username ?? '未设置'),
+                              onTap: () => _showEditUserDialog(user),
                             ),
-                          ),
-                        ]);
-                      }).toList(),
+                            DataCell(
+                              Text(user.email ?? '未设置'),
+                              onTap: () => _showEditUserDialog(user),
+                            ),
+                            DataCell(Text(
+                              user.createdAt.substring(0, 19).replaceAll('T', ' '),
+                            )),
+                            DataCell(Row(
+                              children: [
+                                IconButton(
+                                  icon: const Icon(Icons.edit, color: Colors.blue),
+                                  onPressed: () {
+                                    _showEditUserDialog(user);
+                                  },
+                                  tooltip: '编辑用户',
+                                ),
+                                IconButton(
+                                  icon: const Icon(Icons.delete, color: Colors.red),
+                                  onPressed: () {
+                                    _showDeleteConfirmDialog(user.id!, user.username ?? '用户');
+                                  },
+                                  tooltip: '删除用户',
+                                ),
+                              ],
+                            )),
+                          ]);
+                        }).toList(),
+                      ),
                     ),
                   ),
                 ),
