@@ -20,12 +20,43 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _isLoading = false;
 
   @override
+  void initState() {
+    super.initState();
+    _createAdminAccount();
+  }
+
+  @override
   void dispose() {
     _phoneController.dispose();
     _passwordController.dispose();
     _usernameController.dispose();
     _emailController.dispose();
     super.dispose();
+  }
+
+  Future<void> _createAdminAccount() async {
+    try {
+      final dbHelper = DatabaseHelper.instance;
+      final now = DateTime.now().toIso8601String();
+
+      // 检查管理员账号是否已存在
+      final existingAdmin = await dbHelper.getAccountByPhoneNumber('123456');
+      if (existingAdmin == null) {
+        // 创建管理员账号
+        final adminAccount = Account(
+          phoneNumber: '123456',
+          password: '123456',
+          username: '管理员',
+          isAdmin: true,
+          createdAt: now,
+          updatedAt: now,
+        );
+        await dbHelper.insertAccount(adminAccount);
+        print('管理员账号创建成功');
+      }
+    } catch (e) {
+      print('创建管理员账号失败: $e');
+    }
   }
 
   void _toggleFormMode() {

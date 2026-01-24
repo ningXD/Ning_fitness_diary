@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 
 class DatabaseHelper {
   // 数据库版本
-  static const int databaseVersion = 1;
+  static const int databaseVersion = 2;
 
   // 数据库名称
   static const String databaseName = 'fitness_diary.db';
@@ -55,6 +55,7 @@ class DatabaseHelper {
           password TEXT NOT NULL,
           username TEXT,
           email TEXT UNIQUE,
+          is_admin INTEGER DEFAULT 0,
           created_at TEXT NOT NULL,
           updated_at TEXT NOT NULL
         )
@@ -72,10 +73,12 @@ class DatabaseHelper {
       // 这里可以添加数据库升级逻辑
       print('数据库升级: 从版本 $oldVersion 到 $newVersion');
 
-      // 示例: 如果将来需要添加新表或修改表结构
-      // if (oldVersion < 2) {
-      //   await db.execute('ALTER TABLE $tableAccounts ADD COLUMN new_column TEXT');
-      // }
+      // 添加is_admin列
+      if (oldVersion < 2) {
+        await db.execute(
+          'ALTER TABLE $tableAccounts ADD COLUMN is_admin INTEGER DEFAULT 0',
+        );
+      }
     } catch (e) {
       print('数据库升级失败: $e');
       rethrow;
@@ -103,26 +106,33 @@ class DatabaseHelper {
   Future<int> insertAccount(Account account) async {
     try {
       Database db = await instance.database;
-      
+
       // 处理空值：将空字符串转换为NULL
-      final processedUsername = (account.username == null || account.username?.isEmpty == true) ? null : account.username;
-      final processedEmail = (account.email == null || account.email?.isEmpty == true) ? null : account.email;
-      
+      final processedUsername =
+          (account.username == null || account.username?.isEmpty == true)
+          ? null
+          : account.username;
+      final processedEmail =
+          (account.email == null || account.email?.isEmpty == true)
+          ? null
+          : account.email;
+
       // 加密密码
       final encryptedPassword = _encryptPassword(account.password);
       print('加密前密码: $account.password');
       print('加密后密码: $encryptedPassword');
-      
+
       // 创建加密后的账号对象
       final encryptedAccount = Account(
         phoneNumber: account.phoneNumber,
         password: encryptedPassword,
         username: processedUsername,
         email: processedEmail,
+        isAdmin: account.isAdmin,
         createdAt: account.createdAt,
         updatedAt: account.updatedAt,
       );
-      
+
       // 插入数据库
       final result = await db.insert(tableAccounts, encryptedAccount.toMap());
       print('账号插入成功，ID: $result');
@@ -216,6 +226,7 @@ class DatabaseHelper {
           password: _encryptPassword(account.password),
           username: processedUsername,
           email: processedEmail,
+          isAdmin: account.isAdmin,
           createdAt: account.createdAt,
           updatedAt: DateTime.now().toIso8601String(), // 更新时间
         );
@@ -227,6 +238,7 @@ class DatabaseHelper {
           password: account.password, // 保留原有密码（已加密）
           username: processedUsername,
           email: processedEmail,
+          isAdmin: account.isAdmin,
           createdAt: account.createdAt,
           updatedAt: DateTime.now().toIso8601String(), // 更新时间
         );
@@ -307,6 +319,7 @@ class DatabaseHelper {
             password: _encryptPassword(account.password),
             username: processedUsername,
             email: processedEmail,
+            isAdmin: account.isAdmin,
             createdAt: account.createdAt,
             updatedAt: account.updatedAt,
           );
@@ -330,18 +343,18 @@ class DatabaseHelper {
   Future<void> upgradePasswords() async {
     try {
       Database db = await instance.database;
-      
+
       // 获取所有账号
       final accounts = await getAllAccounts();
-      
+
       for (var account in accounts) {
         // 检查密码是否已加密（SHA-256哈希值长度为64位）
         if (account.password.length != 64) {
           print('升级账号 $account.phoneNumber 的密码...');
-          
+
           // 加密密码
           final encryptedPassword = _encryptPassword(account.password);
-          
+
           // 更新数据库中的密码
           await db.update(
             tableAccounts,
@@ -349,7 +362,7 @@ class DatabaseHelper {
             where: 'id = ?',
             whereArgs: [account.id],
           );
-          
+
           print('升级成功: ${account.password} -> $encryptedPassword');
         }
       }

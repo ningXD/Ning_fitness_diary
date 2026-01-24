@@ -4,6 +4,7 @@ class Account {
   String password;
   String? username;
   String? email;
+  bool? isAdmin;
   String createdAt;
   String updatedAt;
 
@@ -13,6 +14,7 @@ class Account {
     required this.password,
     this.username,
     this.email,
+    this.isAdmin = false,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -25,6 +27,7 @@ class Account {
       password: map['password'],
       username: map['username'],
       email: map['email'],
+      isAdmin: map['is_admin'] == 1,
       createdAt: map['created_at'],
       updatedAt: map['updated_at'],
     );
@@ -38,6 +41,7 @@ class Account {
       'password': password,
       'username': username,
       'email': email,
+      'is_admin': isAdmin == true ? 1 : 0,
       'created_at': createdAt,
       'updated_at': updatedAt,
     };
