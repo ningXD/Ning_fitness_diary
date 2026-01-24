@@ -37,7 +37,7 @@ class HomeScreen extends StatelessWidget {
                 );
               }
             },
-            offset: const Offset(0, -100), // 调整菜单位置，使其在按钮上方弹出
+            offset: const Offset(0, 40), // 调整菜单位置，使其在按钮下方弹出
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16.0),
               child: Row(
