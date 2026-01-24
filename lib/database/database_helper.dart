@@ -106,24 +106,19 @@ class DatabaseHelper {
   Future<int> insertAccount(Account account) async {
     try {
       Database db = await instance.database;
-
+      
       // 处理空值：将空字符串转换为NULL
-      final processedUsername =
-          (account.username == null || account.username?.isEmpty == true)
-          ? null
-          : account.username;
-      final processedEmail =
-          (account.email == null || account.email?.isEmpty == true)
-          ? null
-          : account.email;
-
+      final processedUsername = (account.username == null || account.username?.isEmpty == true) ? null : account.username;
+      final processedEmail = (account.email == null || account.email?.isEmpty == true) ? null : account.email;
+      
       // 加密密码
       final encryptedPassword = _encryptPassword(account.password);
       print('加密前密码: $account.password');
       print('加密后密码: $encryptedPassword');
-
+      
       // 创建加密后的账号对象
       final encryptedAccount = Account(
+        id: account.id, // 保留指定的ID
         phoneNumber: account.phoneNumber,
         password: encryptedPassword,
         username: processedUsername,
@@ -132,9 +127,20 @@ class DatabaseHelper {
         createdAt: account.createdAt,
         updatedAt: account.updatedAt,
       );
-
+      
       // 插入数据库
-      final result = await db.insert(tableAccounts, encryptedAccount.toMap());
+      final result;
+      if (account.id != null) {
+        // 如果指定了ID，使用insertWithConflictAlgorithm
+        result = await db.insert(
+          tableAccounts, 
+          encryptedAccount.toMap(),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      } else {
+        // 否则使用普通插入
+        result = await db.insert(tableAccounts, encryptedAccount.toMap());
+      }
       print('账号插入成功，ID: $result');
       return result;
     } catch (e) {
@@ -263,6 +269,23 @@ class DatabaseHelper {
       return await db.delete(tableAccounts, where: 'id = ?', whereArgs: [id]);
     } catch (e) {
       print('删除账号失败: $e');
+      rethrow;
+    }
+  }
+
+  // 更新管理员账号ID
+  Future<void> updateAdminId(int oldId, int newId) async {
+    try {
+      Database db = await instance.database;
+      
+      // 使用SQL UPDATE直接更新ID，避免重新加密密码
+      await db.execute(
+        'UPDATE $tableAccounts SET id = ? WHERE id = ?',
+        [newId, oldId],
+      );
+      print('管理员账号ID已从 $oldId 更新为 $newId');
+    } catch (e) {
+      print('更新管理员账号ID失败: $e');
       rethrow;
     }
   }

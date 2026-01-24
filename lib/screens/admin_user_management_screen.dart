@@ -216,20 +216,23 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                               ),
                             )),
                             DataCell(Center(
-                              child: ElevatedButton.icon(
-                                icon: const Icon(Icons.delete, size: 18),
-                                label: const Text('删除'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.red,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                  minimumSize: const Size(80, 36),
-                                ),
-                                onPressed: () {
-                                  _showDeleteConfirmDialog(user.id!, user.username ?? '用户');
-                                },
-                              ),
+                              child: user.id == 1
+                                  ? const Text('不可删除')
+                                  : ElevatedButton.icon(
+                                      icon: const Icon(Icons.delete, size: 18),
+                                      label: const Text('删除'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.red,
+                                        foregroundColor: Colors.white,
+                                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                        minimumSize: const Size(80, 36),
+                                      ),
+                                      onPressed: () {
+                                        _showDeleteConfirmDialog(user.id!, user.username ?? '用户');
+                                      },
+                                    ),
                             )),
+
                           ]);
                         }).toList(),
                       ),

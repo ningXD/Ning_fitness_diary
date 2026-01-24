@@ -18,6 +18,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailController = TextEditingController();
   bool _isLogin = true;
   bool _isLoading = false;
+  bool _obscurePassword = true;
 
   @override
   void initState() {
@@ -41,19 +42,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
       // 检查管理员账号是否已存在
       final existingAdmin = await dbHelper.getAccountByPhoneNumber('123456');
-      if (existingAdmin == null) {
-        // 创建管理员账号
-        final adminAccount = Account(
-          phoneNumber: '123456',
-          password: '123456',
-          username: '管理员',
-          isAdmin: true,
-          createdAt: now,
-          updatedAt: now,
-        );
-        await dbHelper.insertAccount(adminAccount);
-        print('管理员账号创建成功');
-      }
+
+      // 无论管理员账号是否存在，都确保其ID为1且密码正确
+      final adminAccount = Account(
+        id: 1,
+        phoneNumber: '123456',
+        password: '123456', // 原始密码，会在insertAccount中加密
+        username: '管理员',
+        isAdmin: true,
+        createdAt: existingAdmin?.createdAt ?? now,
+        updatedAt: now,
+      );
+
+      // 使用replace模式插入，确保ID为1且密码正确
+      await dbHelper.insertAccount(adminAccount);
+      print('管理员账号已创建/更新，ID: 1');
     } catch (e) {
       print('创建管理员账号失败: $e');
     }
@@ -206,7 +209,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     return '请输入手机号';
                   }
                   // 登录时允许管理员账号123456，注册时仍需11位手机号
-                  if (!_isLogin ||
+                  if ((!_isLogin && value.length != 11) ||
                       (_isLogin && value != '123456' && value.length != 11)) {
                     return '请输入有效的11位手机号';
                   }
@@ -216,11 +219,24 @@ class _LoginScreenState extends State<LoginScreen> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _passwordController,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
                   labelText: '密码',
-                  border: OutlineInputBorder(),
+                  border: const OutlineInputBorder(),
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      _obscurePassword
+                          ? Icons.visibility_off
+                          : Icons.visibility,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        _obscurePassword = !_obscurePassword;
+                      });
+                    },
+                    tooltip: _obscurePassword ? '显示密码' : '隐藏密码',
+                  ),
                 ),
-                obscureText: true,
+                obscureText: _obscurePassword,
                 validator: (value) {
                   if (value == null || value.isEmpty) {
                     return '请输入密码';
