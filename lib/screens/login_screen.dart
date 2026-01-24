@@ -205,7 +205,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   if (value == null || value.isEmpty) {
                     return '请输入手机号';
                   }
-                  if (value.length != 11) {
+                  // 登录时允许管理员账号123456，注册时仍需11位手机号
+                  if (!_isLogin ||
+                      (_isLogin && value != '123456' && value.length != 11)) {
                     return '请输入有效的11位手机号';
                   }
                   return null;
