@@ -4,7 +4,8 @@ import '../models/account.dart';
 import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final bool isRegister;
+  const LoginScreen({super.key, this.isRegister = false});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -23,6 +24,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
+    _isLogin = !widget.isRegister;
     _createAdminAccount();
   }
 
