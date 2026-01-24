@@ -6,7 +6,8 @@ class AdminUserManagementScreen extends StatefulWidget {
   const AdminUserManagementScreen({super.key});
 
   @override
-  State<AdminUserManagementScreen> createState() => _AdminUserManagementScreenState();
+  State<AdminUserManagementScreen> createState() =>
+      _AdminUserManagementScreenState();
 }
 
 class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
@@ -39,15 +40,15 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
     try {
       final dbHelper = DatabaseHelper.instance;
       await dbHelper.deleteAccount(id);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('用户已删除')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('用户已删除')));
       // 重新加载用户列表
       await _loadUsers();
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('删除失败：$e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('删除失败：$e')));
     }
   }
 
@@ -70,9 +71,7 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                 Navigator.of(context).pop();
                 await _deleteUser(id);
               },
-              style: TextButton.styleFrom(
-                foregroundColor: Colors.red,
-              ),
+              style: TextButton.styleFrom(foregroundColor: Colors.red),
               child: const Text('确定'),
             ),
           ],
@@ -82,7 +81,9 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
   }
 
   void _showEditUserDialog(Account user) {
-    final _usernameController = TextEditingController(text: user.username ?? '');
+    final _usernameController = TextEditingController(
+      text: user.username ?? '',
+    );
     final _emailController = TextEditingController(text: user.email ?? '');
 
     showDialog(
@@ -116,7 +117,11 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
             TextButton(
               onPressed: () async {
                 Navigator.of(context).pop();
-                await _updateUser(user.id!, _usernameController.text, _emailController.text);
+                await _updateUser(
+                  user.id!,
+                  _usernameController.text,
+                  _emailController.text,
+                );
               },
               child: const Text('保存'),
             ),
@@ -144,16 +149,16 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
           updatedAt: DateTime.now().toIso8601String(),
         );
         await dbHelper.updateAccount(updatedUser);
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('用户信息已更新')),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('用户信息已更新')));
         // 重新加载用户列表
         await _loadUsers();
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('更新失败：$e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('更新失败：$e')));
     }
   }
 
@@ -167,78 +172,106 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : _users.isEmpty
-              ? const Center(child: Text('没有用户数据'))
-              : Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: SizedBox(
-                      width: MediaQuery.of(context).size.width * 2.0,
-                      child: DataTable(
-                        columnSpacing: 20.0,
-                        columns: const [
-                          DataColumn(label: Text('ID'), numeric: true),
-                          DataColumn(label: Text('手机号')),
-                          DataColumn(label: Text('用户名')),
-                          DataColumn(label: Text('邮箱')),
-                          DataColumn(label: Text('创建时间')),
-                          DataColumn(label: Text('编辑')),
-                          DataColumn(label: Text('删除')),
-                        ],
-                        rows: _users.map((user) {
-                          return DataRow(cells: [
-                            DataCell(Text(user.id.toString())),
-                            DataCell(Text(user.phoneNumber)),
-                            DataCell(
-                              Text(user.username ?? '未设置'),
-                              onTap: () => _showEditUserDialog(user),
-                            ),
-                            DataCell(
-                              Text(user.email ?? '未设置'),
-                              onTap: () => _showEditUserDialog(user),
-                            ),
-                            DataCell(Text(
-                              user.createdAt.substring(0, 19).replaceAll('T', ' '),
-                            )),
-                            DataCell(Center(
-                              child: ElevatedButton.icon(
-                                icon: const Icon(Icons.edit, size: 18),
-                                label: const Text('编辑'),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.blue,
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                  minimumSize: const Size(80, 36),
-                                ),
-                                onPressed: () {
-                                  _showEditUserDialog(user);
-                                },
-                              ),
-                            )),
-                            DataCell(Center(
-                              child: user.id == 1
-                                  ? const Text('不可删除')
-                                  : ElevatedButton.icon(
-                                      icon: const Icon(Icons.delete, size: 18),
-                                      label: const Text('删除'),
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.red,
-                                        foregroundColor: Colors.white,
-                                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                        minimumSize: const Size(80, 36),
-                                      ),
-                                      onPressed: () {
-                                        _showDeleteConfirmDialog(user.id!, user.username ?? '用户');
-                                      },
-                                    ),
-                            )),
-
-                          ]);
-                        }).toList(),
-                      ),
+          ? const Center(child: Text('没有用户数据'))
+          : Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: DataTable(
+                  columnSpacing: 20.0,
+                  horizontalMargin: 10.0,
+                  columns: const [
+                    DataColumn(label: Text('手机号', textAlign: TextAlign.center)),
+                    DataColumn(label: Text('用户名', textAlign: TextAlign.center)),
+                    DataColumn(label: Text('邮箱', textAlign: TextAlign.center)),
+                    DataColumn(
+                      label: Text('创建时间', textAlign: TextAlign.center),
                     ),
-                  ),
+                    DataColumn(label: Text('编辑', textAlign: TextAlign.center)),
+                    DataColumn(label: Text('删除', textAlign: TextAlign.center)),
+                  ],
+                  rows: _users.map((user) {
+                    return DataRow(
+                      cells: [
+                        DataCell(
+                          Text(user.phoneNumber, textAlign: TextAlign.center),
+                        ),
+                        DataCell(
+                          Text(
+                            user.username ?? '未设置',
+                            textAlign: TextAlign.center,
+                          ),
+                          onTap: () => _showEditUserDialog(user),
+                        ),
+                        DataCell(
+                          Text(
+                            user.email ?? '未设置',
+                            textAlign: TextAlign.center,
+                          ),
+                          onTap: () => _showEditUserDialog(user),
+                        ),
+                        DataCell(
+                          Text(
+                            user.createdAt
+                                .substring(0, 19)
+                                .replaceAll('T', ' '),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                        DataCell(
+                          Center(
+                            child: ElevatedButton.icon(
+                              icon: const Icon(Icons.edit, size: 18),
+                              label: const Text('编辑'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.blue,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
+                                minimumSize: const Size(80, 36),
+                              ),
+                              onPressed: () {
+                                _showEditUserDialog(user);
+                              },
+                            ),
+                          ),
+                        ),
+                        DataCell(
+                          Center(
+                            child: user.id == 1
+                                ? const Text(
+                                    '不可删除',
+                                    textAlign: TextAlign.center,
+                                  )
+                                : ElevatedButton.icon(
+                                    icon: const Icon(Icons.delete, size: 18),
+                                    label: const Text('删除'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.red,
+                                      foregroundColor: Colors.white,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 8,
+                                      ),
+                                      minimumSize: const Size(80, 36),
+                                    ),
+                                    onPressed: () {
+                                      _showDeleteConfirmDialog(
+                                        user.id!,
+                                        user.username ?? '用户',
+                                      );
+                                    },
+                                  ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }).toList(),
                 ),
+              ),
+            ),
     );
   }
 }
