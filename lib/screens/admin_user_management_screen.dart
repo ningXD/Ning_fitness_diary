@@ -173,15 +173,17 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                   child: SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     child: SizedBox(
-                      width: MediaQuery.of(context).size.width * 1.5,
+                      width: MediaQuery.of(context).size.width * 2.0,
                       child: DataTable(
+                        columnSpacing: 20.0,
                         columns: const [
                           DataColumn(label: Text('ID'), numeric: true),
                           DataColumn(label: Text('手机号')),
                           DataColumn(label: Text('用户名')),
                           DataColumn(label: Text('邮箱')),
                           DataColumn(label: Text('创建时间')),
-                          DataColumn(label: Text('操作')),
+                          DataColumn(label: Text('编辑')),
+                          DataColumn(label: Text('删除')),
                         ],
                         rows: _users.map((user) {
                           return DataRow(cells: [
@@ -198,23 +200,35 @@ class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
                             DataCell(Text(
                               user.createdAt.substring(0, 19).replaceAll('T', ' '),
                             )),
-                            DataCell(Row(
-                              children: [
-                                IconButton(
-                                  icon: const Icon(Icons.edit, color: Colors.blue),
-                                  onPressed: () {
-                                    _showEditUserDialog(user);
-                                  },
-                                  tooltip: '编辑用户',
+                            DataCell(Center(
+                              child: ElevatedButton.icon(
+                                icon: const Icon(Icons.edit, size: 18),
+                                label: const Text('编辑'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.blue,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  minimumSize: const Size(80, 36),
                                 ),
-                                IconButton(
-                                  icon: const Icon(Icons.delete, color: Colors.red),
-                                  onPressed: () {
-                                    _showDeleteConfirmDialog(user.id!, user.username ?? '用户');
-                                  },
-                                  tooltip: '删除用户',
+                                onPressed: () {
+                                  _showEditUserDialog(user);
+                                },
+                              ),
+                            )),
+                            DataCell(Center(
+                              child: ElevatedButton.icon(
+                                icon: const Icon(Icons.delete, size: 18),
+                                label: const Text('删除'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.red,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                  minimumSize: const Size(80, 36),
                                 ),
-                              ],
+                                onPressed: () {
+                                  _showDeleteConfirmDialog(user.id!, user.username ?? '用户');
+                                },
+                              ),
                             )),
                           ]);
                         }).toList(),
