@@ -65,6 +65,15 @@ class _LoginScreenState extends State<LoginScreen> {
   void _toggleFormMode() {
     setState(() {
       _isLogin = !_isLogin;
+      // 从登录切换到注册时，清空所有输入字段
+      if (!_isLogin) {
+        _phoneController.clear();
+        _passwordController.clear();
+        _usernameController.clear();
+        _emailController.clear();
+      }
+      // 确保密码始终隐藏
+      _obscurePassword = true;
     });
   }
 
