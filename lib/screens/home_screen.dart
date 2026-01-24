@@ -16,8 +16,10 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         title: const Text('健身日记'),
+        foregroundColor: Colors.deepPurple,
         actions: [
           PopupMenuButton<String>(
             onSelected: (value) {
@@ -60,42 +62,52 @@ class HomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: GridView.count(
-          crossAxisCount: 2,
-          mainAxisSpacing: 16,
-          crossAxisSpacing: 16,
-          children: [
-            _buildFeatureCard(
-              context,
-              title: '日历打卡',
-              icon: Icons.calendar_today,
-              color: Colors.blue,
-              route: const CalendarPage(),
-            ),
-            _buildFeatureCard(
-              context,
-              title: '拍照记录',
-              icon: Icons.camera_alt,
-              color: Colors.green,
-              route: const PhotoRecordPage(),
-            ),
-            _buildFeatureCard(
-              context,
-              title: '体重记录',
-              icon: Icons.monitor_weight,
-              color: Colors.orange,
-              route: const WeightRecordPage(),
-            ),
-            _buildFeatureCard(
-              context,
-              title: '训练记录',
-              icon: Icons.fitness_center,
-              color: Colors.red,
-              route: const TrainingRecordPage(),
-            ),
-          ],
+      backgroundColor: Colors.white,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.blueGrey, Colors.white],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: GridView.count(
+            crossAxisCount: 2,
+            mainAxisSpacing: 16,
+            crossAxisSpacing: 16,
+            children: [
+              _buildFeatureCard(
+                context,
+                title: '日历打卡',
+                icon: Icons.calendar_today,
+                color: Colors.blue,
+                route: const CalendarPage(),
+              ),
+              _buildFeatureCard(
+                context,
+                title: '拍照记录',
+                icon: Icons.camera_alt,
+                color: Colors.green,
+                route: const PhotoRecordPage(),
+              ),
+              _buildFeatureCard(
+                context,
+                title: '体重记录',
+                icon: Icons.monitor_weight,
+                color: Colors.orange,
+                route: const WeightRecordPage(),
+              ),
+              _buildFeatureCard(
+                context,
+                title: '训练记录',
+                icon: Icons.fitness_center,
+                color: Colors.red,
+                route: const TrainingRecordPage(),
+              ),
+            ],
+          ),
         ),
       ),
     );

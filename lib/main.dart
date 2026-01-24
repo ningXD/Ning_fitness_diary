@@ -122,10 +122,22 @@ class CalendarPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         title: const Text('日历打卡'),
+        foregroundColor: Colors.deepPurple,
       ),
-      body: const Center(child: Text('日历打卡功能开发中...')),
+      backgroundColor: Colors.white,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.blueGrey, Colors.white],
+          ),
+        ),
+        child: const Center(child: Text('日历打卡功能开发中...')),
+      ),
     );
   }
 }
@@ -138,15 +150,28 @@ class PhotoRecordPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         title: const Text('拍照记录'),
+        foregroundColor: Colors.deepPurple,
       ),
-      body: const Center(child: Text('拍照记录功能开发中...')),
+      backgroundColor: Colors.white,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.blueGrey, Colors.white],
+          ),
+        ),
+        child: const Center(child: Text('拍照记录功能开发中...')),
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           // 拍照功能
         },
         tooltip: '拍照',
+        backgroundColor: Colors.deepPurple,
         child: const Icon(Icons.camera_alt),
       ),
     );
@@ -161,15 +186,28 @@ class WeightRecordPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         title: const Text('体重记录'),
+        foregroundColor: Colors.deepPurple,
       ),
-      body: const Center(child: Text('体重记录功能开发中...')),
+      backgroundColor: Colors.white,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.blueGrey, Colors.white],
+          ),
+        ),
+        child: const Center(child: Text('体重记录功能开发中...')),
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           // 添加体重记录
         },
         tooltip: '添加体重',
+        backgroundColor: Colors.deepPurple,
         child: const Icon(Icons.add),
       ),
     );
@@ -184,15 +222,28 @@ class TrainingRecordPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         title: const Text('训练记录'),
+        foregroundColor: Colors.deepPurple,
       ),
-      body: const Center(child: Text('训练记录功能开发中...')),
+      backgroundColor: Colors.white,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.blueGrey, Colors.white],
+          ),
+        ),
+        child: const Center(child: Text('训练记录功能开发中...')),
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           // 添加训练项目
         },
         tooltip: '添加训练',
+        backgroundColor: Colors.deepPurple,
         child: const Icon(Icons.add),
       ),
     );

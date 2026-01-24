@@ -198,115 +198,127 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
         title: Text(_isLogin ? '登录' : '注册'),
+        foregroundColor: Colors.deepPurple,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              TextFormField(
-                controller: _phoneController,
-                decoration: const InputDecoration(
-                  labelText: '手机号',
-                  border: OutlineInputBorder(),
-                ),
-                keyboardType: TextInputType.phone,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return '请输入手机号';
-                  }
-                  // 登录时允许管理员账号123456，注册时仍需11位手机号
-                  if ((!_isLogin && value.length != 11) ||
-                      (_isLogin && value != '123456' && value.length != 11)) {
-                    return '请输入有效的11位手机号';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _passwordController,
-                decoration: InputDecoration(
-                  labelText: '密码',
-                  border: const OutlineInputBorder(),
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscurePassword
-                          ? Icons.visibility_off
-                          : Icons.visibility,
-                    ),
-                    onPressed: () {
-                      setState(() {
-                        _obscurePassword = !_obscurePassword;
-                      });
-                    },
-                    tooltip: _obscurePassword ? '显示密码' : '隐藏密码',
-                  ),
-                ),
-                obscureText: _obscurePassword,
-                validator: (value) {
-                  if (value == null || value.isEmpty) {
-                    return '请输入密码';
-                  }
-                  if (value.length < 6) {
-                    return '密码长度不能少于6位';
-                  }
-                  return null;
-                },
-              ),
-              if (!_isLogin) ...[
-                const SizedBox(height: 16),
+      backgroundColor: Colors.white,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [Colors.blueGrey, Colors.white],
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Form(
+            key: _formKey,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
                 TextFormField(
-                  controller: _usernameController,
+                  controller: _phoneController,
                   decoration: const InputDecoration(
-                    labelText: '用户名',
+                    labelText: '手机号',
                     border: OutlineInputBorder(),
                   ),
+                  keyboardType: TextInputType.phone,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return '请输入用户名';
+                      return '请输入手机号';
+                    }
+                    // 登录时允许管理员账号123456，注册时仍需11位手机号
+                    if ((!_isLogin && value.length != 11) ||
+                        (_isLogin && value != '123456' && value.length != 11)) {
+                      return '请输入有效的11位手机号';
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
-                  controller: _emailController,
-                  decoration: const InputDecoration(
-                    labelText: '邮箱 (可选)',
-                    border: OutlineInputBorder(),
+                  controller: _passwordController,
+                  decoration: InputDecoration(
+                    labelText: '密码',
+                    border: const OutlineInputBorder(),
+                    suffixIcon: IconButton(
+                      icon: Icon(
+                        _obscurePassword
+                            ? Icons.visibility_off
+                            : Icons.visibility,
+                      ),
+                      onPressed: () {
+                        setState(() {
+                          _obscurePassword = !_obscurePassword;
+                        });
+                      },
+                      tooltip: _obscurePassword ? '显示密码' : '隐藏密码',
+                    ),
                   ),
-                  keyboardType: TextInputType.emailAddress,
+                  obscureText: _obscurePassword,
                   validator: (value) {
-                    if (value != null &&
-                        value.isNotEmpty &&
-                        !value.contains('@')) {
-                      return '请输入有效的邮箱地址';
+                    if (value == null || value.isEmpty) {
+                      return '请输入密码';
+                    }
+                    if (value.length < 6) {
+                      return '密码长度不能少于6位';
                     }
                     return null;
                   },
                 ),
-              ],
-              const SizedBox(height: 24),
-              _isLoading
-                  ? const CircularProgressIndicator()
-                  : ElevatedButton(
-                      onPressed: _submitForm,
-                      style: ElevatedButton.styleFrom(
-                        minimumSize: const Size(double.infinity, 50),
-                      ),
-                      child: Text(_isLogin ? '登录' : '注册'),
+                if (!_isLogin) ...[
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _usernameController,
+                    decoration: const InputDecoration(
+                      labelText: '用户名',
+                      border: OutlineInputBorder(),
                     ),
-              const SizedBox(height: 16),
-              TextButton(
-                onPressed: _toggleFormMode,
-                child: Text(_isLogin ? '没有账号？立即注册' : '已有账号？立即登录'),
-              ),
-            ],
+                    validator: (value) {
+                      if (value == null || value.isEmpty) {
+                        return '请输入用户名';
+                      }
+                      return null;
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: _emailController,
+                    decoration: const InputDecoration(
+                      labelText: '邮箱 (可选)',
+                      border: OutlineInputBorder(),
+                    ),
+                    keyboardType: TextInputType.emailAddress,
+                    validator: (value) {
+                      if (value != null &&
+                          value.isNotEmpty &&
+                          !value.contains('@')) {
+                        return '请输入有效的邮箱地址';
+                      }
+                      return null;
+                    },
+                  ),
+                ],
+                const SizedBox(height: 24),
+                _isLoading
+                    ? const CircularProgressIndicator()
+                    : ElevatedButton(
+                        onPressed: _submitForm,
+                        style: ElevatedButton.styleFrom(
+                          minimumSize: const Size(double.infinity, 50),
+                        ),
+                        child: Text(_isLogin ? '登录' : '注册'),
+                      ),
+                const SizedBox(height: 16),
+                TextButton(
+                  onPressed: _toggleFormMode,
+                  child: Text(_isLogin ? '没有账号？立即注册' : '已有账号？立即登录'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
