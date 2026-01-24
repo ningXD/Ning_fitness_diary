@@ -76,8 +76,32 @@ echo Instructions:
 echo 1. Open DB Browser for SQLite
 echo 2. Click 'Open Database'
 echo 3. Select: %LOCAL_PATH%
-echo 4. Go to 'Browse Data' tab
-echo 5. Select 'accounts' table to view your data
+echo 4. Edit your data (delete accounts, etc.)
+echo 5. Save changes
+
+echo.
+echo Do you want to push local changes back to device? (y/n): 
+set /p choice=""
+if /i "%choice%" == "y" (
+    echo.
+    echo Pushing local changes back to device...
+    
+    REM Force stop the app to release database lock
+    adb shell am force-stop %PACKAGE_NAME% >nul 2>&1
+    
+    REM Push the modified database file back to device
+    adb push "%LOCAL_PATH%" /data/data/%PACKAGE_NAME%/databases/%DB_NAME% 2>nul
+    
+    if %errorlevel% equ 0 (
+        echo SUCCESS: Database pushed back to device!
+        echo You can now restart the app to see changes.
+    ) else (
+        echo ERROR: Failed to push database back to device.
+        echo Make sure you have proper permissions.
+    )
+) else (
+    echo No changes pushed to device.
+)
 
 echo.
 echo Press any key to exit...
