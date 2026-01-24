@@ -252,10 +252,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 TextFormField(
                   controller: _usernameController,
                   decoration: const InputDecoration(
-                    labelText: '用户名 (可选)',
+                    labelText: '用户名',
                     border: OutlineInputBorder(),
                   ),
                   validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return '请输入用户名';
+                    }
                     return null;
                   },
                 ),
