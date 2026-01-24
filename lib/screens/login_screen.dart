@@ -67,7 +67,7 @@ class _LoginScreenState extends State<LoginScreen> {
             print('更新时间: ${acc.updatedAt}');
             print('---------------------');
           }
-          _navigateToHome();
+          _navigateToHome(account);
         } else {
           // 登录失败，尝试升级密码
           print('登录失败，尝试升级密码...');
@@ -82,7 +82,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
           if (upgradedAccount != null) {
             // 登录成功
-            _navigateToHome();
+            _navigateToHome(upgradedAccount);
           } else {
             _showError('手机号或密码错误');
           }
@@ -130,10 +130,10 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  void _navigateToHome() {
+  void _navigateToHome(Account account) {
     Navigator.pushReplacement(
       context,
-      MaterialPageRoute(builder: (context) => const HomeScreen()),
+      MaterialPageRoute(builder: (context) => HomeScreen(user: account)),
     );
   }
 

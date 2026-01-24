@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
+import '../models/account.dart';
 import '../screens/calendar_page.dart';
 import '../screens/photo_record_page.dart';
 import '../screens/weight_record_page.dart';
 import '../screens/training_record_page.dart';
+import '../screens/profile_screen.dart';
+import '../screens/login_screen.dart';
 
 // 首页，包含四个功能按钮
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final Account user;
+  const HomeScreen({super.key, required this.user});
 
   @override
   Widget build(BuildContext context) {
@@ -14,6 +18,46 @@ class HomeScreen extends StatelessWidget {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: const Text('健身日记'),
+        actions: [
+          PopupMenuButton<String>(
+            onSelected: (value) {
+              if (value == 'profile') {
+                // 进入个人主页
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => ProfileScreen(user: user),
+                  ),
+                );
+              } else if (value == 'logout') {
+                // 退出登录，返回登录页面
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginScreen()),
+                );
+              }
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16.0),
+              child: Row(
+                children: [
+                  Text(
+                    user.username ?? '用户',
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.arrow_drop_down),
+                ],
+              ),
+            ),
+            itemBuilder: (BuildContext context) {
+              return [
+                const PopupMenuItem(value: 'profile', child: Text('个人主页')),
+                const PopupMenuItem(value: 'logout', child: Text('退出登录')),
+              ];
+            },
+          ),
+        ],
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -57,9 +101,12 @@ class HomeScreen extends StatelessWidget {
   }
 
   Widget _buildFeatureCard(
-    BuildContext context,
-    {required String title, required IconData icon, required Color color, required Widget route}
-  ) {
+    BuildContext context, {
+    required String title,
+    required IconData icon,
+    required Color color,
+    required Widget route,
+  }) {
     return Card(
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -79,7 +126,11 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 12),
               Text(
                 title,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: color),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: color,
+                ),
               ),
             ],
           ),
