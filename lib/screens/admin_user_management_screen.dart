@@ -1,0 +1,132 @@
+import 'package:flutter/material.dart';
+import '../database/database_helper.dart';
+import '../models/account.dart';
+
+class AdminUserManagementScreen extends StatefulWidget {
+  const AdminUserManagementScreen({super.key});
+
+  @override
+  State<AdminUserManagementScreen> createState() => _AdminUserManagementScreenState();
+}
+
+class _AdminUserManagementScreenState extends State<AdminUserManagementScreen> {
+  List<Account> _users = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUsers();
+  }
+
+  Future<void> _loadUsers() async {
+    try {
+      final dbHelper = DatabaseHelper.instance;
+      final users = await dbHelper.getAllAccounts();
+      setState(() {
+        _users = users;
+        _isLoading = false;
+      });
+    } catch (e) {
+      print('加载用户数据失败: $e');
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
+
+  Future<void> _deleteUser(int id) async {
+    try {
+      final dbHelper = DatabaseHelper.instance;
+      await dbHelper.deleteAccount(id);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('用户已删除')),
+      );
+      // 重新加载用户列表
+      await _loadUsers();
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('删除失败：$e')),
+      );
+    }
+  }
+
+  void _showDeleteConfirmDialog(int id, String username) {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('警告'),
+          content: Text('确定要删除用户 $username 吗？此操作不可恢复！'),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: const Text('取消'),
+            ),
+            TextButton(
+              onPressed: () async {
+                Navigator.of(context).pop();
+                await _deleteUser(id);
+              },
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.red,
+              ),
+              child: const Text('确定'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        title: const Text('用户管理'),
+      ),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : _users.isEmpty
+              ? const Center(child: Text('没有用户数据'))
+              : Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: SingleChildScrollView(
+                    child: DataTable(
+                      columns: const [
+                        DataColumn(label: Text('ID')),
+                        DataColumn(label: Text('手机号')),
+                        DataColumn(label: Text('用户名')),
+                        DataColumn(label: Text('邮箱')),
+                        DataColumn(label: Text('创建时间')),
+                        DataColumn(label: Text('操作')),
+                      ],
+                      rows: _users.map((user) {
+                        return DataRow(cells: [
+                          DataCell(Text(user.id.toString())),
+                          DataCell(Text(user.phoneNumber)),
+                          DataCell(Text(user.username ?? '未设置')),
+                          DataCell(Text(user.email ?? '未设置')),
+                          DataCell(Text(
+                            user.createdAt.substring(0, 19).replaceAll('T', ' '),
+                          )),
+                          DataCell(
+                            IconButton(
+                              icon: const Icon(Icons.delete, color: Colors.red),
+                              onPressed: () {
+                                _showDeleteConfirmDialog(user.id!, user.username ?? '用户');
+                              },
+                              tooltip: '删除用户',
+                            ),
+                          ),
+                        ]);
+                      }).toList(),
+                    ),
+                  ),
+                ),
+    );
+  }
+}
