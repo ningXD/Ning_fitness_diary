@@ -68,7 +68,11 @@ class ProfileScreen extends StatelessWidget {
               const SizedBox(height: 30),
               const Text(
                 '个人信息',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black87,
+                ),
               ),
               const SizedBox(height: 15),
               _buildInfoRow('手机号', user.phoneNumber),
@@ -136,20 +140,32 @@ class ProfileScreen extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(fontSize: 16, color: Colors.grey)),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 16,
+              color: Colors.black87,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
           Row(
             children: [
               Text(
                 value,
                 style: TextStyle(
                   fontSize: 16,
-                  color: isEditable ? Colors.blue : Colors.black,
+                  color: isEditable ? Colors.blue.shade700 : Colors.black,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
               if (isEditable)
-                const Padding(
-                  padding: EdgeInsets.only(left: 8.0),
-                  child: Icon(Icons.edit, size: 16, color: Colors.blue),
+                Padding(
+                  padding: const EdgeInsets.only(left: 8.0),
+                  child: Icon(
+                    Icons.edit,
+                    size: 16,
+                    color: Colors.blue.shade700,
+                  ),
                 ),
             ],
           ),
